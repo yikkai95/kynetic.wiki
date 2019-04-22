@@ -57,19 +57,19 @@ $KYLIN_HOME/bin/kylin.sh start
 
 ### Preparing Fundamental Data
 Fundamental Data is scraped from stockpup
-1. Prepare the list of ticker | [LIST_COMP-01.txt](/assets/LIST_COMP-01.txt)
+1. Prepare the list of ticker | [LIST_COMP-01.txt](assets/LIST_COMP-01.txt)
 2. Scrap Data from stockpup
 ```bash
 sh doc/assets/scrap-01.sh
 ```
 3. Since there are files that are not being scraped properly, a bash command is
    used to get the list of ticker that are not being scraped properly |
-   [LIST_COMP-02.txt](/assets/LIST_COMP-02.txt)
+   [LIST_COMP-02.txt](assets/LIST_COMP-02.txt)
 ```bash
 sh doc/assets/scrap-02.sh
 ```
 4. Merging all fundamental data into one file |
-   [fundamental-raw.csv](/assets/fundamental-raw.csv)
+   [fundamental-raw.csv](assets/fundamental-raw.csv)
 ```bash
 sh merge.sh
 ```
