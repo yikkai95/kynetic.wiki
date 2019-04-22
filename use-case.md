@@ -1,4 +1,4 @@
-# Use Case 1 : Fundamental Analysis
+# Use Case : Fundamental Analysis
 
 ## Note
 - Root Directory = /kynetic
@@ -56,22 +56,20 @@ $KYLIN_HOME/bin/kylin.sh start
 ```
 
 ### Preparing Fundamental Data
-I have decided to collect data from stockpup as they provided quarterly
-fundamental data and easy to be scraped
-
-1. Prepare the list of ticker | [LIST_COMP-01.txt](./USE_CASE-1/LIST_COMP-01.txt)
+Fundamental Data is scraped from stockpup
+1. Prepare the list of ticker | [LIST_COMP-01.txt](/assets/LIST_COMP-01.txt)
 2. Scrap Data from stockpup
 ```bash
-sh doc/USE_CASE-1/scrap-01.sh
+sh doc/assets/scrap-01.sh
 ```
 3. Since there are files that are not being scraped properly, a bash command is
    used to get the list of ticker that are not being scraped properly |
-   [LIST_COMP-02.txt](./USE_CASE-1/LIST_COMP-02.txt)
+   [LIST_COMP-02.txt](/assets/LIST_COMP-02.txt)
 ```bash
-sh doc/USE_CASE-1/scrap-02.sh
+sh doc/assets/scrap-02.sh
 ```
 4. Merging all fundamental data into one file |
-   [fundamental-raw.csv](./USE_CASE-1/fundamental-raw.csv)
+   [fundamental-raw.csv](/assets/fundamental-raw.csv)
 ```bash
 sh merge.sh
 ```
@@ -79,10 +77,10 @@ sh merge.sh
 
   | Column Name         | Previous Columne Name          | Notes                                              |
   |---------------------|--------------------------------|----------------------------------------------------|
-  | index               | Not Exist                      | computed through [append.sh]()                     |
-  | ticker              | Not Exist                      | computed through [merge.sh]()                      |
+  | index               | Not Exist                      | computed through [append.sh](assets/append.sh) |
+  | ticker              | Not Exist                      | computed through [merge.sh](assets/merge.sh)   |
   | year                | Not Exist                      | `==LEFT(TEXT(quarter_end,"yyyy"),4)`               |
-  | quarter             | Not Exist                      | computed through [append.sh]()                     |
+  | quarter             | Not Exist                      | computed through [append.sh](assets/append.sh) |
   | quarter_end         | Quarter end                    |                                                    |
   | assets              | Assets                         |                                                    |
   | current-assets      | Current Assets                 |                                                    |
@@ -94,7 +92,7 @@ sh merge.sh
   | long_debt           | Long-term debt                 |                                                    |
   | revenue             | Revenue                        |                                                    |
   | earning             | Earnings                       |                                                    |
-  | eps                 | EPS diluted                    | - EPS Diluted                                      |
+  | eps                 | EPS diluted                    |                                                    |
   | cash                | Cash at end of period          |                                                    |
   | price               | Price                          |                                                    |
   | roe                 | ROE                            |                                                    |
@@ -106,6 +104,7 @@ sh merge.sh
   | profit_margin       | Not Exist                      | = `IF(ISNUMBER(earning/revenue),earing/revenue,0)` |
   | nta                 | Not Exist                      | = assets - goodwill - liabilities                  |
   | pnta_ratio          | Not Exist                      | = `IF(ISNUMBER(price/nta),price/nta)`              |
+
 
 6. Convert all 'None' value to 0
 7. Compute column index and quarter
@@ -137,8 +136,8 @@ python append.py
   ```bash
   SET GLOBAL local_infile = 1;
   ```
-5. Import data with the following SQL
-   Fundamental Data
+5. Import fundamental and profile data with the following SQL
+
   ```SQL
   LOAD DATA LOCAL INFILE "/root/fundamental.csv"
   INTO TABLE fundamental
@@ -146,7 +145,7 @@ python append.py
   LINES TERMINATED BY '\n'
   IGNORE 1 LINES;
   ```
-  Profile Data
+
   ```SQL
   LOAD DATA LOCAL INFILE "/root/profile.csv"
   INTO TABLE profile
@@ -161,14 +160,14 @@ python append.py
   ```bash
   docker exec -it compose_master0.dev_1 bash
   ```
-2. Run the following Sqoop Command
-  Fundamental Data
+2. Run the following Sqoop Command to import fundamental and profile data to
+   Hive fro RDB<S
   ```bash
   sqoop import --connect
   jdbc:mysql://172.20.0.5:3306/mysql?characterEncoding=utf8 --username root
   --password PASSWORD --table fundamental --hive-import
   ```
-  Profile Data
+
   ```bash
   sqoop import --connect
   jdbc:mysql://172.20.0.5:3306/mysql?characterEncoding=utf8 --username root
@@ -192,7 +191,7 @@ Log in to Kylin Portal and start building cube with the following schema
 | COMPANY : ticker, sector, industry                                                |                   |
 | RATIOS : pe_ratio, de_ratio, current_ratio, cash_ratio, profit_margin, pnta_ratio |                   |
 
-### Prepareing SQL for the following Query
+### Preparing SQL for the following query
 1. Profit for past 5 years all positive
 ```SQL
 WITH A AS
