@@ -1,4 +1,4 @@
-# Fundamental Analsis
+# Fundamental Analysis
 1. Profit Margin > 0.05
 ```SQL
 SELECT TICKER, QUARTER_END, PROFIT_MARGIN
